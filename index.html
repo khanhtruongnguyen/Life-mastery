@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Life Mastery — Ứng dụng quản lý nhiệm vụ với hệ thống xu và phần thưởng">
+  <meta name="theme-color" content="#0f0f1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Life Mastery — Task Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Level Up Overlay -->
+  <div id="level-up-overlay" class="level-up-overlay">
+    <div id="confetti-container" class="confetti-container"></div>
+    <div class="level-up-badge">⬆️</div>
+    <div class="level-up-text">LEVEL UP!</div>
+    <div class="level-up-level"></div>
+    <div class="level-up-title"></div>
+  </div>
+
+  <div class="desktop-layout">
+
+    <!-- Calendar Sidebar -->
+    <aside class="calendar-sidebar" id="calendar-sidebar">
+      <div class="calendar-widget">
+        <div class="calendar-header">
+          <button class="calendar-nav-btn" id="cal-prev" data-action="cal-prev">‹</button>
+          <span class="calendar-month-title" id="cal-month-title"></span>
+          <button class="calendar-nav-btn" id="cal-next" data-action="cal-next">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>CN</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span>
+        </div>
+        <div class="calendar-days" id="cal-days"></div>
+        <div class="calendar-legend">
+          <span class="cal-legend-item"><span class="cal-dot today"></span> Hôm nay</span>
+          <span class="cal-legend-item"><span class="cal-dot checkin"></span> Điểm danh</span>
+          <span class="cal-legend-item"><span class="cal-dot event"></span> Sự kiện</span>
+        </div>
+      </div>
+      <!-- Events for selected date -->
+      <div class="cal-events-panel" id="cal-events-panel">
+        <div class="cal-events-header">
+          <span class="cal-events-title" id="cal-events-title">📌 Sự kiện</span>
+          <button class="cal-add-event-btn" id="cal-add-event-btn" data-action="open-add-event">+ Thêm</button>
+        </div>
+        <div id="cal-events-list" class="cal-events-list"></div>
+      </div>
+      <!-- Coin History for selected date -->
+      <div class="cal-history-panel" id="cal-history-panel">
+        <div class="cal-history-header">
+          <span class="cal-history-title" id="cal-history-title">🪙 Lịch sử xu</span>
+        </div>
+        <div id="cal-history-list" class="cal-history-list"></div>
+      </div>
+    </aside>
+
+    <div class="app-container">
+
+    <!-- Header -->
+    <header class="header">
+      <h1 class="header-title">🏆 Life Mastery</h1>
+      <p class="header-date" id="current-date"></p>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-text" id="progress-text">0/0 hoàn thành</span>
+        <span class="progress-percent" id="progress-percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Daily Check-in -->
+    <section class="section">
+      <button class="checkin-btn" id="checkin-btn" data-action="checkin">💰 Nộp thuế — Điểm danh (-125🪙)</button>
+    </section>
+
+    <!-- Tasks -->
+    <section class="section">
+      <h2 class="section-title">📋 Nhiệm vụ hôm nay</h2>
+      <div id="habit-list"></div>
+      <button class="add-btn" data-action="open-add-habit">+ Thêm nhiệm vụ</button>
+    </section>
+
+    <!-- Coins & Level -->
+    <section class="section">
+      <h2 class="section-title">🪙 Xu & Cấp độ</h2>
+      <div class="coin-level-card">
+        <div class="coin-level-top">
+          <div class="coin-display">
+            <span class="coin-icon">🪙</span>
+            <span class="coin-amount" id="coin-balance">0</span>
+            <span class="coin-label">xu</span>
+          </div>
+          <div class="level-display">
+            <span class="level-number" id="level-number">Lv.1</span>
+            <span class="level-title" id="level-title">🌱 Người mới</span>
+          </div>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xp-fill" style="width: 0%"></div>
+        </div>
+        <div class="xp-text" id="xp-text">0/200 XP</div>
+      </div>
+    </section>
+
+    <!-- Rewards -->
+    <section class="section">
+      <h2 class="section-title">🎁 Phần thưởng</h2>
+      <div id="reward-list"></div>
+      <button class="add-reward-btn" data-action="open-add-reward">+ Thêm phần thưởng</button>
+    </section>
+
+    <!-- Penalties -->
+    <section class="section">
+      <h2 class="section-title">⚡ Hình phạt</h2>
+      <div id="penalty-list"></div>
+      <button class="add-penalty-btn" data-action="open-add-penalty">+ Thêm hình phạt</button>
+    </section>
+
+    <!-- Slot Machine -->
+    <section class="section">
+      <h2 class="section-title">🎰 Máy đánh bạc</h2>
+      <div class="slot-card">
+        <div class="slot-modes">
+          <button class="slot-mode-btn active" id="slot-mode-1" data-action="slot-mode" data-mode="1">
+            🎲 Chế độ 1
+            <span class="slot-mode-desc">40% thắng · x1</span>
+          </button>
+          <button class="slot-mode-btn" id="slot-mode-2" data-action="slot-mode" data-mode="2">
+            💎 Chế độ 2
+            <span class="slot-mode-desc">25% thắng · x2</span>
+          </button>
+        </div>
+        <div class="slot-info">
+          <span id="slot-info-text">Thắng: +1x cược · Thua: mất trắng · 🌟 Nổ hũ 0.5%: +15x</span>
+        </div>
+        <div class="slot-result" id="slot-result"></div>
+        <div class="slot-controls">
+          <input type="number" id="slot-bet" class="slot-bet-input" placeholder="Đặt cược (xu)" min="1">
+          <button class="slot-spin-btn" id="slot-spin-btn" data-action="slot-spin">🎰 QUAY!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bank Savings -->
+    <section class="section">
+      <h2 class="section-title">🏦 Gửi tiết kiệm</h2>
+      <div class="bank-card">
+        <div class="bank-info-banner">
+          <span>📊 Gửi càng lâu, lãi càng lớn! Tối đa <strong>12 slot</strong></span>
+        </div>
+        <div class="bank-terms">
+          <button class="bank-term-btn active" id="bank-term-1" data-action="bank-term" data-days="1">
+            📅 1 ngày
+            <span class="bank-term-rate">+0.5%</span>
+          </button>
+          <button class="bank-term-btn" id="bank-term-3" data-action="bank-term" data-days="3">
+            📅 3 ngày
+            <span class="bank-term-rate">+3%</span>
+          </button>
+          <button class="bank-term-btn" id="bank-term-7" data-action="bank-term" data-days="7">
+            📅 7 ngày
+            <span class="bank-term-rate">+10%</span>
+          </button>
+          <button class="bank-term-btn" id="bank-term-14" data-action="bank-term" data-days="14">
+            📅 14 ngày
+            <span class="bank-term-rate">+20%</span>
+          </button>
+          <button class="bank-term-btn" id="bank-term-30" data-action="bank-term" data-days="30">
+            📅 30 ngày
+            <span class="bank-term-rate">+40%</span>
+          </button>
+        </div>
+        <div class="bank-controls">
+          <input type="number" id="bank-amount" class="bank-amount-input" placeholder="Số xu gửi" min="1">
+          <button class="bank-deposit-btn" id="bank-deposit-btn" data-action="bank-deposit">🏦 Gửi tiền</button>
+        </div>
+        <div class="bank-slots-header">
+          <span>💼 Sổ tiết kiệm (<span id="bank-slot-count">0</span>/12)</span>
+        </div>
+        <div id="bank-deposits-list" class="bank-deposits-list"></div>
+      </div>
+    </section>
+
+    <!-- Bank Loans -->
+    <section class="section">
+      <h2 class="section-title">💳 Vay ngân hàng</h2>
+      <div class="bank-card loan-card-wrapper">
+        <div class="loan-info-banner">
+          <span>⚠️ Vay rủi ro! Tối đa <strong>2 khoản vay</strong> · Quá hạn = nợ x2 · Quá hạn lần 2 = <strong>PHÁ SẢN</strong></span>
+        </div>
+        <div class="bank-terms">
+          <button class="bank-term-btn active" id="loan-term-1" data-action="loan-term" data-days="1">
+            📅 1 ngày
+            <span class="bank-term-rate loan-rate">+5%</span>
+          </button>
+          <button class="bank-term-btn" id="loan-term-7" data-action="loan-term" data-days="7">
+            📅 7 ngày
+            <span class="bank-term-rate loan-rate">+15%</span>
+          </button>
+          <button class="bank-term-btn" id="loan-term-15" data-action="loan-term" data-days="15">
+            📅 15 ngày
+            <span class="bank-term-rate loan-rate">+35%</span>
+          </button>
+          <button class="bank-term-btn" id="loan-term-30" data-action="loan-term" data-days="30">
+            📅 30 ngày
+            <span class="bank-term-rate loan-rate">+55%</span>
+          </button>
+        </div>
+        <div class="bank-controls">
+          <input type="number" id="loan-amount" class="bank-amount-input" placeholder="Số xu vay (50–1500)" min="50" max="1500">
+          <button class="bank-deposit-btn loan-borrow-btn" id="loan-borrow-btn" data-action="bank-loan">💳 Vay tiền</button>
+        </div>
+        <div class="bank-slots-header">
+          <span>📋 Khoản vay (<span id="loan-slot-count">0</span>/2)</span>
+        </div>
+        <div id="bank-loans-list" class="bank-deposits-list"></div>
+      </div>
+    </section>
+
+    <!-- VND Exchange -->
+    <section class="section">
+      <h2 class="section-title">💵 Đổi xu ra tiền</h2>
+      <div class="vnd-card">
+        <div class="vnd-balance-display">
+          <div class="vnd-balance-label">Số dư ảo</div>
+          <div class="vnd-balance-amount" id="vnd-balance">0</div>
+          <div class="vnd-balance-unit">VNĐ</div>
+        </div>
+        <div class="vnd-rate-banner">
+          <span>📊 Tỷ giá hôm nay: <strong id="vnd-rate">—</strong> xu = <strong>10.000₫</strong> (đổi mỗi ngày)</span>
+        </div>
+        <div class="vnd-controls">
+          <div class="vnd-buy-row">
+            <input type="number" id="vnd-buy-qty" class="vnd-input" placeholder="Số lượng (x10k₫)" min="1" value="1">
+            <button class="vnd-buy-btn" id="vnd-buy-btn" data-action="vnd-buy">💵 Mua 10k₫</button>
+          </div>
+          <div class="vnd-cost-preview" id="vnd-cost-preview"></div>
+        </div>
+        <div class="vnd-withdraw-section">
+          <button class="vnd-withdraw-btn" id="vnd-withdraw-btn" data-action="vnd-withdraw">🏧 Rút tiền — Tự thưởng ngoài đời</button>
+        </div>
+        <div class="vnd-history-header">
+          <span>📜 Lịch sử giao dịch</span>
+        </div>
+        <div id="vnd-history-list" class="vnd-history-list"></div>
+      </div>
+    </section>
+
+    <!-- Coin & XP Settings -->
+    <section class="section">
+      <h2 class="section-title">⚙️ Cài đặt xu & XP</h2>
+      <div class="settings-card">
+        <div class="settings-row">
+          <span class="settings-label">🎉 Bonus hoàn thành tất cả</span>
+          <div class="settings-value"><span id="setting-allclear">20</span> 🪙</div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">🔥 Streak 7 ngày</span>
+          <div class="settings-value"><span id="setting-streak7">50</span> 🪙</div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">🏆 Streak 30 ngày</span>
+          <div class="settings-value"><span id="setting-streak30">200</span> 🪙</div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">📝 Ghi chú cảm xúc</span>
+          <div class="settings-value"><span id="setting-journal">3</span> 🪙</div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">⬆️ XP mỗi level</span>
+          <div class="settings-value"><span id="setting-xplevel">200</span> XP</div>
+        </div>
+        <button class="add-btn settings-edit-btn" data-action="open-settings">✏️ Chỉnh sửa</button>
+      </div>
+    </section>
+
+    <!-- Journal -->
+    <section class="section">
+      <h2 class="section-title">📝 Cảm xúc hôm nay</h2>
+      <div class="mood-picker">
+        <button class="mood-btn" data-mood="😊">😊</button>
+        <button class="mood-btn" data-mood="😌">😌</button>
+        <button class="mood-btn" data-mood="😐">😐</button>
+        <button class="mood-btn" data-mood="😢">😢</button>
+        <button class="mood-btn" data-mood="😴">😴</button>
+      </div>
+      <textarea
+        id="journal-note"
+        class="journal-textarea"
+        placeholder="Hôm nay bạn cảm thấy thế nào?..."
+        rows="3"
+      ></textarea>
+      <button class="save-journal-btn" id="save-journal-btn" data-action="save-journal">Lưu ghi chú</button>
+    </section>
+
+    <!-- Stats -->
+    <section class="section">
+      <h2 class="section-title">📊 Thống kê nhanh</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-longest-streak">0 ngày</div>
+          <div class="stat-label">Streak dài nhất</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-days">0 ngày</div>
+          <div class="stat-label">Ngày hoàn thành</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-coins">0 xu</div>
+          <div class="stat-label">Tổng xu kiếm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-level">Lv.1 🌱 Người mới</div>
+          <div class="stat-label">Cấp độ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Give Up Button -->
+    <section class="section">
+      <button class="give-up-btn" data-action="give-up">🏳️ Bỏ cuộc — Reset tất cả</button>
+    </section>
+
+  </div><!-- end .app-container -->
+
+  </div><!-- end .desktop-layout -->
+
+  <!-- Add Task Modal -->
+
+  <!-- Add Event Modal -->
+  <div id="add-event-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">📌 Thêm sự kiện</span>
+        <button class="modal-close" data-action="close-modal" data-modal="add-event-modal">✕</button>
+      </div>
+      <p class="event-modal-date" id="event-modal-date"></p>
+      <input
+        type="text"
+        id="new-event-title"
+        class="modal-input"
+        placeholder="Tên sự kiện..."
+        autocomplete="off"
+      >
+      <div class="color-picker">
+        <span class="color-picker-label">Chọn màu:</span>
+        <div class="color-options" id="color-options">
+          <button class="color-swatch active" data-color="#ef4444" style="background:#ef4444"></button>
+          <button class="color-swatch" data-color="#f97316" style="background:#f97316"></button>
+          <button class="color-swatch" data-color="#eab308" style="background:#eab308"></button>
+          <button class="color-swatch" data-color="#22c55e" style="background:#22c55e"></button>
+          <button class="color-swatch" data-color="#14b8a6" style="background:#14b8a6"></button>
+          <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+          <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+          <button class="color-swatch" data-color="#ec4899" style="background:#ec4899"></button>
+        </div>
+      </div>
+      <button class="modal-confirm-btn" data-action="confirm-add-event">📌 Thêm sự kiện</button>
+    </div>
+  </div>
+  <div id="add-habit-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">Thêm nhiệm vụ mới</span>
+        <button class="modal-close" data-action="close-modal" data-modal="add-habit-modal">✕</button>
+      </div>
+      <input
+        type="text"
+        id="new-habit-input"
+        class="modal-input"
+        placeholder="Vd: Tập thể dục, Đọc sách, Học bài..."
+        autocomplete="off"
+      >
+      <input
+        type="number"
+        id="new-task-coin"
+        class="modal-input"
+        placeholder="Phần thưởng xu (vd: 10)"
+        min="1"
+      >
+      <p class="modal-hint">⚠️ Phạt khi bỏ qua = 50% xu thưởng</p>
+      <button class="modal-confirm-btn" data-action="confirm-add-habit">Thêm nhiệm vụ</button>
+    </div>
+  </div>
+
+  <!-- Add Reward Modal -->
+  <div id="add-reward-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">Thêm phần thưởng</span>
+        <button class="modal-close" data-action="close-modal" data-modal="add-reward-modal">✕</button>
+      </div>
+      <div class="modal-input-row">
+        <input
+          type="text"
+          id="new-reward-icon"
+          class="modal-input small"
+          placeholder="🎁"
+          maxlength="2"
+        >
+        <input
+          type="text"
+          id="new-reward-name"
+          class="modal-input"
+          placeholder="Tên phần thưởng..."
+          autocomplete="off"
+        >
+      </div>
+      <input
+        type="number"
+        id="new-reward-cost"
+        class="modal-input"
+        placeholder="Giá (xu), vd: 50"
+        min="1"
+      >
+      <button class="modal-confirm-btn gold" data-action="confirm-add-reward">Thêm phần thưởng</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">⚙️ Cài đặt xu & XP</span>
+        <button class="modal-close" data-action="close-modal" data-modal="settings-modal">✕</button>
+      </div>
+      <div class="settings-form">
+        <label class="settings-form-label">🎉 Bonus hoàn thành tất cả (xu)
+          <input type="number" id="input-allclear-coin" class="modal-input" min="0" placeholder="20">
+        </label>
+        <label class="settings-form-label">🔥 Streak 7 ngày (xu)
+          <input type="number" id="input-streak7-coin" class="modal-input" min="0" placeholder="50">
+        </label>
+        <label class="settings-form-label">🏆 Streak 30 ngày (xu)
+          <input type="number" id="input-streak30-coin" class="modal-input" min="0" placeholder="200">
+        </label>
+        <label class="settings-form-label">📝 Ghi chú cảm xúc (xu)
+          <input type="number" id="input-journal-coin" class="modal-input" min="0" placeholder="3">
+        </label>
+        <label class="settings-form-label">⬆️ XP cần để lên mỗi level
+          <input type="number" id="input-xp-level" class="modal-input" min="10" placeholder="200">
+        </label>
+      </div>
+      <button class="modal-confirm-btn" data-action="confirm-save-settings">💾 Lưu cài đặt</button>
+    </div>
+  </div>
+
+  <!-- Add Penalty Modal -->
+  <div id="add-penalty-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">Thêm hình phạt</span>
+        <button class="modal-close" data-action="close-modal" data-modal="add-penalty-modal">✕</button>
+      </div>
+      <div class="modal-input-row">
+        <input
+          type="text"
+          id="new-penalty-icon"
+          class="modal-input small"
+          placeholder="⚡"
+          maxlength="2"
+        >
+        <input
+          type="text"
+          id="new-penalty-name"
+          class="modal-input"
+          placeholder="Vd: Lướt mạng quá 1h, Ăn vặt..."
+          autocomplete="off"
+        >
+      </div>
+      <input
+        type="number"
+        id="new-penalty-cost"
+        class="modal-input"
+        placeholder="Số xu bị phạt, vd: 30"
+        min="1"
+      >
+      <input
+        type="number"
+        id="new-penalty-xp"
+        class="modal-input"
+        placeholder="XP bị trừ, vd: 50 (tuỳ chọn)"
+        min="0"
+      >
+      <button class="modal-confirm-btn danger" data-action="confirm-add-penalty">⚡ Thêm hình phạt</button>
+    </div>
+  </div>
+
+  <!-- JS Modules -->
+  <script src="js/storage.js"></script>
+  <script src="js/habits.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/journal.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
